@@ -56,7 +56,7 @@ int main() {
 	}
 
 	 nsocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-	if (nsocket < 0) {
+	if (nsocket ==INVALID_SOCKET) {
 		cout << endl << "socket not opened";
 		WSACleanup();
 		exit(EXIT_FAILURE);
@@ -138,8 +138,40 @@ int main() {
 		nret = select(nmaxfd + 1, &fr, &fw, &fe, &tv);
 		if (nret > 0) {
 
-			cout << endl << "connecting to client";
-			ConnecTonewClient();
+
+			cout << endl << "data on port , processing now";
+
+			if (FD_ISSET(nsocket, &fe)) {
+				cout << endl << "There is an exception , just get away from here ";
+			}
+			if (FD_ISSET(nsocket, &fw)) {
+				cout << endl << "ready to write something";
+			}
+			if (FD_ISSET(nsocket, &fr)) {
+				cout << endl << "ready to read something new ";
+				break;
+			}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 			// recieverqueue is non empty means there are someone to connect like ... 
 		}
 		else if (nret == 0) {
