@@ -15,6 +15,7 @@ int main() {
 	WSADATA wc;
 	if (WSAStartup(MAKEWORD(2, 2), &wc)) {
 		cout << endl << "WSA failed to initialize";
+		WSACleanup();
 		exit(EXIT_FAILURE);
 	}
 	else {
@@ -24,6 +25,7 @@ int main() {
 	int nsocket = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
 	if (nsocket < 0) {
 		cout << endl << "socket not opened";
+		WSACleanup();
 		exit(EXIT_FAILURE);
 	}
 	else {
@@ -39,73 +41,69 @@ int main() {
 
 
 	//blocking vs non - blocking socket ---->   // we choose an unsigned long integer and we set the value to 0 for blocking socket and 1 for non-blocking sockets 
-	u_long optval = 1;
-	nret = ioctlsocket(nsocket, FIONBIO, &optval);
-	if (nret != 0) {
-		cout << endl << "ioctlsocket call failed";
+	// By default every socket is a blocking socket so you don't need the code below , if you want to add create non-blocking socket , then we write the below code .. 
+
+
+
+
+
+	 //Binding the socket to the local port ;  
+	nret = bind(nsocket, (sockaddr*)&srv, sizeof(sockaddr));
+	if (nret < 0) {
+		cout << endl << "Fail to bind to local port";
+		WSACleanup();
+		exit(EXIT_FAILURE);
 	}
 	else {
-		cout << endl << "ioctlsocket call passed";
+		cout << endl << "bind with local port is successful";
 	}
 
+	// listening to the request from client right ---> 
+	nret = listen(nsocket, 5);
+	if (nret < 0) {
+		cout << endl << "listening to server failed at port 9909";
+		WSACleanup();
+		exit(EXIT_FAILURE);
+	}
+	else {
+		cout << endl << "client is listening to server at port 9909";
+	}
 
+	struct timeval tv;
 
+	tv.tv_sec = 1;
+	tv.tv_usec = 0;
+	nmaxfd = nsocket;
 
-	// Binding the socket to the local port ;  
-	//nret = bind(nsocket, (sockaddr*)&srv, sizeof(sockaddr));
-	//if (nret < 0) {
-	//	cout << endl << "Fail to bind to local port";
-	//	exit(EXIT_FAILURE);
-	//}
-	//else {
-	//	cout << endl << "bind with local port is successful";
-	//}
+	while (1) {
+		FD_ZERO(&fr);
+		FD_ZERO(&fe);
 
-	//// listening to the request from client right ---> 
-	//nret = listen(nsocket, 5);
-	//if (nret < 0) {
-	//	cout << endl << "listening to server failed at port 9909";
-	//	exit(EXIT_FAILURE);
-	//}
-	//else {
-	//	cout << endl << "client is listening to server at port 9909";
-	//}
+		FD_SET(nsocket, &fr);
+		FD_SET(nsocket, &fe);
 
-	//struct timeval tv;
+		//keep waiting for new request and proceed as per the request;
 
-	//tv.tv_sec = 1;
-	//tv.tv_usec = 0;
-	//nmaxfd = nsocket;
+		nret = select(nmaxfd + 1, &fr, &fw, &fe, &tv);
+		if (nret > 0) {
 
-	//while (1) {
-	//	FD_ZERO(&fr);
-	//	FD_ZERO(&fe);
+			cout << endl << "connected to client";
+			// recieverqueue is non empty means there are someone to connect like ... 
+		}
+		else if (nret == 0) {
 
-	//	FD_SET(nsocket, &fr);
-	//	FD_SET(nsocket, &fe);
+			cout << endl << "nothing is there in port 9909 to read";
+			// no connection or any communication request is there ... 
+		}
 
-	//	//keep waiting for new request and proceed as per the request;
+		else {
+			// it failed and your application should show some usefull message
 
-	//	nret = select(nmaxfd + 1, &fr, &fw, &fe, &tv);
-	//	if (nret > 0) {
+			cout << endl << "it failed";
+			Sleep(2000);
+		}
 
-	//		cout << endl << "connected to client";
-	//		// recieverqueue is non empty means there are someone to connect like ... 
-	//	}
-	//	else if (nret == 0) {
-
-	//		cout << endl << "nothing is there in port 9909 to read";
-	//		// no connection or any communication request is there ... 
-	//	}
-
-	//	else {
-	//		// it failed and your application should show some usefull message
-
-	//		cout << endl << "it failed";
-	//		Sleep(2000);
-	//	}
-
-	//}
+	}
 
 
 
