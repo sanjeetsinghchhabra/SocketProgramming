@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="socketclient/socketclient.vcxproj" Id="1db09549-3c40-42be-8cda-21c550de1eb7" />
+</Solution>
