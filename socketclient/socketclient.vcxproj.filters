@@ -18,5 +18,8 @@
     <ClCompile Include="Socketclient.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="messagesharingwserver.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
 </Project>
